@@ -1,0 +1,32 @@
+// Called after the scene depth prepass. The DX11 render loop binds its
+// motion-vector target and resets the clear color immediately after this hook.
+sub dpt_last(int e_path = -1)
+{
+    if(e_path == SM50)
+    {
+        SetClearColor(0.2, 0.6, 0.0, 0.8);
+        If("f_pp_rain_drops", "i_pp_outdoor_on", "", "", "and")
+        {
+            If("f_weather_interior", "", "", "", "not")
+            {
+                If("f_underwater", "", "", "", "not")
+                {
+                    SetClearColor(0.2, 0.6, 0.4, 0.8);
+                    If("f_pp_night_sky", "", "", "", "")
+                    {
+                        SetClearColor(0.2, 0.6, 0.6, 0.8);
+                    }
+                    If("f_weather_weight_storm", "", "", "", "")
+                    {
+                        SetClearColor(0.2, 0.6, 0.8, 0.8);
+                        If("f_pp_night_sky", "", "", "", "")
+                        {
+                            SetClearColor(0.2, 0.6, 1.0, 0.8);
+                        }
+                    }
+                }
+            }
+        }
+        SetRenderTarget("DLVIZ_WEATHER", "color");
+    }
+}

@@ -1,0 +1,14 @@
+DyingLightViz.fx contains an adaptation of Heartfelt (2017).
+Original author: Martijn Steinrucken, also known as BigWings.
+Original demonstration: https://www.youtube.com/watch?v=uiF5Tlw22PI
+Original shader: https://www.shadertoy.com/view/ltffzl
+N13 hash credited by the author to Dave Hoskins.
+
+The adapted DyingLightViz.fx is distributed under Creative Commons
+Attribution-NonCommercial-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+https://creativecommons.org/licenses/by-nc-sa/3.0/legalcode
+
+Changes include a ReShade FX port, game-driven rain density, one moving
+layer, modified trail and refraction, and an adaptive sharpening stage.
+The adaptation omits the heart sequence, sound, zoom and color grading.
