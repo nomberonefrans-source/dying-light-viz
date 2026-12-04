@@ -27,20 +27,19 @@ def package(addon, output):
             or not unpack_from("<H", binary, header + 22)[0] & 0x2000):
         raise ValueError("Expected an AMD64 DLL")
 
-    native = {p.relative_to(ROOT / "game").as_posix(): p.read_bytes()
-              for p in (ROOT / "game").rglob("*") if p.is_file()}
     client = {p.relative_to(ROOT / "client").as_posix(): p.read_bytes()
               for p in (ROOT / "client").rglob("*") if p.is_file()}
     client["DyingLightViz.addon64"] = binary
     docs = {name: (ROOT / name).read_bytes()
-            for name in ("README.md", "LICENSE-Heartfelt.txt", "LICENSE-ReShade.txt")}
+            for name in ("README.md", "LICENSE-Heartfelt.txt", "LICENSE-ReShade.txt", "LICENSE-MinHook.txt")}
 
-    # A PAK-only download includes the client files for manual extraction.
-    pak = archive({**native, **{"client/" + k: v for k, v in client.items()}, **docs})
+    # Both are extraction packages. Never ship an archive named DW/Data3.pak:
+    # replacing the game's original can break campaign loading.
+    bundle = archive({**client, **docs})
     output.mkdir(parents=True, exist_ok=True)
-    (output / "Data3.pak").write_bytes(pak)
-    (output / "DyingLightViz-Win64.zip").write_bytes(
-        archive({"DW/Data3.pak": pak, **client, **docs}))
+    for name in ("DyingLightViz.pak", "DyingLightViz-Win64.zip"):
+        (output / name).write_bytes(bundle)
+
 
 
 if __name__ == "__main__":

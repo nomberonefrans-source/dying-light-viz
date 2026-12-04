@@ -17,6 +17,10 @@ jobs:
           ref: ${{ inputs.tag }}
       - name: Get ReShade SDK
         run: git clone --quiet --depth 1 --branch v6.6.2 https://github.com/crosire/reshade.git build/reshade
+      - name: Get MinHook
+        run: |
+          git clone --quiet --depth 1 --branch v1.3.4 https://github.com/TsudaKageyu/minhook.git build/minhook
+          if ((git -C build/minhook rev-parse HEAD) -ne "c3fcafdc10146beb5919319d0683e44e3c30d537") { throw "Unexpected MinHook revision" }
       - name: Compile the x64 add-on
         shell: pwsh
         run: |
@@ -24,16 +28,27 @@ jobs:
           $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (!$vs) { throw "Visual C++ tools were not found" }
           & "$vs\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
-          cl /nologo /O2 /MT /LD /std:c++17 /EHsc /Ibuild/reshade/include bridge/weather.cpp /link /OUT:build/DyingLightViz.addon64 kernel32.lib
+          cl /nologo /O2 /MT /LD /DNOMINMAX /std:c++17 /EHsc /Ibuild/reshade/include /Ibuild/minhook/include bridge/weather.cpp bridge/level.cpp build/minhook/src/hook.c build/minhook/src/trampoline.c build/minhook/src/buffer.c build/minhook/src/hde/hde64.c /link /OUT:build/DyingLightViz.addon64 kernel32.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /nologo /std:c++17 /EHsc tests/roof.cpp /Fe:build/roof-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./build/roof-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          mkdir build/fixture
+          cl /nologo /MT /LD /DNOMINMAX /std:c++17 /EHsc tests/windows/engine.cpp /link /DEF:tests/windows/engine.def /OUT:build/fixture/engine_x64_rwdi.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /nologo /MT /std:c++17 /EHsc tests/windows/runtime.cpp level.obj hook.obj trampoline.obj buffer.obj hde64.obj /link /OUT:build/fixture/DyingLightGame.exe kernel32.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./build/fixture/DyingLightGame.exe
       - name: Package and verify
         run: |
           python tools/package.py build/DyingLightViz.addon64 build/release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m zipfile -t build/release/Data3.pak
+          python -m zipfile -t build/release/DyingLightViz.pak
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m zipfile -t build/release/DyingLightViz-Win64.zip
       - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: gh release upload "$env:RELEASE_TAG" build/release/Data3.pak build/release/DyingLightViz-Win64.zip
+        run: gh release upload "$env:RELEASE_TAG" build/release/DyingLightViz.pak build/release/DyingLightViz-Win64.zip

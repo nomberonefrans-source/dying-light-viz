@@ -1,0 +1,11 @@
+EXPORTS
+    ?TimerUpdate@ILevel@@QEAAXXZ=tick
+    ?SetInGameTimeAndWeather@ILevel@@UEAAXMM@Z=set_weather
+    ?GetActiveCamera@ILevel@@QEBAPEAVIBaseCamera@@XZ=camera
+    ?GetPosition@IBaseCamera@@QEBA?BVvec3@@XZ=position
+    ?IsMainLevel@ILevel@@UEBA_NXZ=is_main
+    ?IsTimerFrozen@ILevel@@QEBA_NXZ=frozen
+    ?GetRainStrength@ILevel@@QEBAMXZ=rain
+    ?GetOceanLevel@ILevel@@QEBAMAEBVvec3@@_N@Z=ocean
+    ?GetObjectByID@ILevel@@QEBAPEAVIGSObject@@H@Z=object_by_id
+    ?Raytrace@IGSObject@@QEAAEEPEAUSCollision@@AEBVvec3@@AEAV3@GPEAVIControlObject@@IIH@Z=ray
